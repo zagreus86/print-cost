@@ -1,0 +1,428 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrintCost | 3D Printing Calculator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+  <div class="brand">
+    <h1>Print<span>Cost.</span></h1>
+    <p>3D Printing Cost & Pricing Calculator</p>
+  </div>
+
+  <div class="tabs">
+    <button id="operatorTab" class="active"
+      onclick="setView('operator')">Operator</button>
+    <button id="customerTab"
+      onclick="setView('customer')">Customer</button>
+  </div>
+
+    <button id="themeToggle" class="secondary-btn" 
+    onclick="toggleTheme()" aria-label="Toggle dark and light mode">
+    🌙 Dark Mode
+    </button>
+</header>
+
+<div class="layout">
+
+<!-- LEFT SIDE -->
+<div class="left">
+
+  <!-- PRINT INPUTS -->
+  <section class="card">
+    <h2>Print Details</h2>
+
+    <div class="field">
+      <label>Product / Project Name</label>
+      <input id="product" type="text"
+        placeholder="e.g. Keychain">
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>Filament Used (grams)</label>
+        <input id="grams" type="number" min="0"
+          value="5" step="0.1">
+        <small>Include purge and support material.</small>
+      </div>
+
+      <div class="field">
+        <label>Number of Colors</label>
+        <select id="colors">
+          <option value="1">1 Color</option>
+          <option value="2">2 Colors</option>
+          <option value="3">3 Colors</option>
+          <option value="4">4 Colors</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>Print Hours</label>
+        <input id="hours" type="number" min="0"
+          value="0" step="0.1">
+      </div>
+
+      <div class="field">
+        <label>Print Minutes</label>
+        <input id="minutes" type="number" min="0"
+          max="59" value="25" step="1">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Color / Gradient Style</label>
+      <select id="colorStyle">
+        <option value="none">Standard colors</option>
+        <option value="gradient">Gradient effect</option>
+      </select>
+    </div>
+
+    <div class="section-label">Customization</div>
+
+    <div class="field">
+      <label>Customization Type</label>
+      <select id="custom">
+        <option value="0">None</option>
+        <option value="15">Simple text / name</option>
+        <option value="30">Logo / simple graphic</option>
+        <option value="50">Existing model modification</option>
+        <option value="100">Complex modification</option>
+        <option value="150">Original 3D modeling</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Customization Fee Adjustment (₱)</label>
+      <input id="customExtra" type="number"
+        value="0" min="0" step="5">
+      <small>Optional additional charge for extra design work.</small>
+    </div>
+
+    <div class="section-label">Preparation & Finishing</div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>Preparation</label>
+        <select id="prep">
+          <option value="0">None / Ready file</option>
+          <option value="10">Basic preparation</option>
+          <option value="20">Scaling / adjustments</option>
+          <option value="30">Complex preparation</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Finishing</label>
+        <select id="finish">
+          <option value="0">None</option>
+          <option value="10">Basic cleanup</option>
+          <option value="25">Sanding</option>
+          <option value="30">Assembly</option>
+          <option value="50">Complex finishing</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>Packaging (₱)</label>
+        <input id="packaging" type="number"
+          value="5" min="0">
+      </div>
+
+      <div class="field">
+        <label>Other Charges (₱)</label>
+        <input id="other" type="number"
+          value="0" min="0">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Additional Labor (₱)</label>
+      <input id="labor" type="number"
+        value="0" min="0">
+    </div>
+
+    <div class="actions operator-only">
+        <button class="secondary-btn full"
+        onclick="resetJob()">↺ Reset Job</button>
+    </div>
+
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="card operator-only">
+    <details id="settingsDetails">
+      <summary>⚙ Business Settings & Rates</summary>
+
+      <div class="section-label">Printer</div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Printer Purchase Price (₱)</label>
+          <input id="printerCost" type="number" value="27000">
+        </div>
+
+        <div class="field">
+          <label>Estimated Lifespan (Hours)</label>
+          <input id="lifespan" type="number" value="1500">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Machine Recovery (₱/hour)</label>
+          <input id="machineRate" type="number" value="20" step="0.5">
+        </div>
+
+        <div class="field">
+          <label>Maintenance (₱/hour)</label>
+          <input id="maintenance" type="number" value="5" step="0.5">
+        </div>
+      </div>
+
+      <div class="section-label">Filament</div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Spool Price (₱)</label>
+          <input id="spoolPrice" type="number" value="700">
+        </div>
+
+        <div class="field">
+          <label>Spool Weight (grams)</label>
+          <input id="spoolWeight" type="number" value="1000">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Failed Print Allowance (%)</label>
+        <input id="waste" type="number" value="10" min="0">
+      </div>
+
+      <div class="section-label">Electricity & Labor</div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Electricity (₱/hour)</label>
+          <input id="electricity" type="number" value="3" step="1">
+        </div>
+
+        <div class="field">
+          <label>Labor Rate (₱/hour)</label>
+          <input id="laborRate" type="number" value="70">
+        </div>
+      </div>
+
+      <div class="section-label">Selling Price</div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Target Profit Margin (%)</label>
+          <input id="margin" type="number"
+            value="35" min="0" max="90">
+        </div>
+
+        <div class="field">
+          <label>Minimum Order (₱)</label>
+          <input id="minimum" type="number" value="35">
+        </div>
+      </div>
+
+      <div class="section-label">Customer Add-on Charges</div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>2 Colors (₱)</label>
+          <input id="color2" type="number" value="5">
+        </div>
+
+        <div class="field">
+          <label>3 Colors (₱)</label>
+          <input id="color3" type="number" value="10">
+        </div>
+
+        <div class="field">
+          <label>4 Colors (₱)</label>
+          <input id="color4" type="number" value="15">
+        </div>
+
+        <div class="field">
+          <label>Gradient (₱)</label>
+          <input id="gradient" type="number" value="25">
+        </div>
+      </div>
+
+      <div class="note">
+        Changes here automatically update the calculator.
+        Machine recovery is a business allocation, not an additional
+        payment to a third party.
+      </div>
+
+      <div class="actions">
+        <button class="secondary-btn"
+          onclick="resetSettings()">Restore Defaults</button>
+      </div>
+    </details>
+  </section>
+
+</div>
+
+<!-- RIGHT SIDE -->
+<div class="right">
+
+  <!-- OPERATOR RESULTS -->
+  <section class="card operator-only">
+    <h2>Production Summary</h2>
+
+    <div class="result">
+      <div class="label">SUGGESTED SELLING PRICE</div>
+      <div class="amount" id="sellingPrice">₱0.00</div>
+      <small>Rounded up to the nearest ₱5</small>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat">
+        <small>Total Production Cost</small>
+        <strong id="totalCost">₱0.00</strong>
+      </div>
+
+      <div class="stat">
+        <small>Estimated Gross Profit</small>
+        <strong id="profit" style="color:var(--green)">₱0.00</strong>
+      </div>
+
+      <div class="stat">
+        <small>Actual Margin</small>
+        <strong id="actualMargin">0%</strong>
+      </div>
+
+      <div class="stat">
+        <small>Material Cost</small>
+        <strong id="materialCost">₱0.00</strong>
+      </div>
+    </div>
+
+    <h3>Cost Breakdown</h3>
+
+    <table class="breakdown">
+      <tbody>
+        <tr><td>Filament</td><td id="bMaterial">₱0</td></tr>
+        <tr><td>Failure allowance</td><td id="bWaste">₱0</td></tr>
+        <tr><td>Machine recovery</td><td id="bMachine">₱0</td></tr>
+        <tr><td>Electricity</td><td id="bElectric">₱0</td></tr>
+        <tr><td>Maintenance</td><td id="bMaintenance">₱0</td></tr>
+        <tr><td>Labor</td><td id="bLabor">₱0</td></tr>
+        <tr><td>Preparation</td><td id="bPrep">₱0</td></tr>
+        <tr><td>Finishing</td><td id="bFinish">₱0</td></tr>
+        <tr><td>Packaging</td><td id="bPack">₱0</td></tr>
+        <tr><td>Other charges</td><td id="bOther">₱0</td></tr>
+        <tr class="total"><td>Total cost</td><td id="bTotal">₱0</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Customer Add-ons</h3>
+
+    <table class="breakdown">
+      <tbody>
+        <tr><td>Color charge</td><td id="bColor">₱0</td></tr>
+        <tr><td>Customization</td><td id="bCustom">₱0</td></tr>
+        <tr><td>Finishing fee</td><td id="bFinishFee">₱0</td></tr>
+      </tbody>
+    </table>
+
+    <div class="note">
+      Gross profit is the selling price minus estimated production
+      costs. It is not net business income.
+    </div>
+
+    <div class="actions">
+      <button class="primary-btn full"
+        onclick="copyOperator()">Copy Operator Summary</button>
+    </div>
+  </section>
+
+    <!-- CUSTOMER QUOTE -->
+    <section class="card hidden" id="customerCard">
+        <h2 class="customer-title">Customer Quotation</h2>
+        <div class="customer-sub">
+            <span id="quoteProduct">Custom 3D Print</span>
+            <br>Estimated quotation · PHP
+        </div>
+
+        <div class="quote-row">
+            <span>Base printing</span>
+            <span id="qBase">₱0</span>
+        </div>
+
+        <div class="quote-row">
+            <span>Color option</span>
+            <span id="qColor">₱0</span>
+        </div>
+
+        <div class="quote-row">
+            <span>Customization</span>
+            <span id="qCustom">₱0</span>
+        </div>
+
+        <div class="quote-row">
+            <span>Preparation & finishing</span>
+            <span id="qPrep">₱0</span>
+        </div>
+
+        <div class="quote-row">
+            <span>Other / packaging</span>
+            <span id="qOther">₱0</span>
+        </div>
+
+        <div class="quote-total">
+            <small>ESTIMATED TOTAL PRICE</small>
+            <strong id="quoteTotal">₱0</strong>
+        </div>
+
+        <div class="note">
+        Final price is subject to design review and confirmation
+        before printing.
+        </div>
+
+        <div class="actions">
+            <button class="primary-btn full"
+                onclick="copyQuote()">Copy Customer Quotation
+            </button>
+            <button class="receipt-btn"
+                onclick="downloadQuoteImage()">⬇ Download Quotation PNG
+            </button>
+
+            <div class="receipt-export-hint">
+                Download a shareable quotation image. This is an estimate,
+                not an official receipt or proof of payment.
+            </div>
+        </div>
+    </section>
+
+</div>
+</div>
+
+<footer>
+  PrintCost · 3D Printing Calculator · A browser application
+  <br>
+  <br>
+  Copyright (c) 2026 Orion John
+</footer>
+
+</div>
+
+<script src="script.js" defer></script>
+
+</body>
+</html>
