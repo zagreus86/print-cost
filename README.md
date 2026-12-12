@@ -11,28 +11,31 @@ PrintCost helps operators estimate production costs, calculate suggested selling
   - Suggested selling price
   - Estimated profit and actual profit margin
   - Adjustable business rates and pricing settings
+  - Download an **operator copy** of each quotation (PNG) with production cost, gross profit, and margin added, for your own records
 
 - **Customer View**
-  - Simplified quotation
-  - Displays printing, color options, customization, and additional charges
+  - Simplified quotation with quantity and price per item
+  - Displays printing, color options, and customization
+  - Amounts shown in whole pesos (no cents)
   - Keeps internal production costs and profit margins private
 
 - **Customizable Pricing**
   - Filament and material costs
   - Electricity and machine operating rates
   - Maintenance and labor costs
-  - Preparation and finishing charges
+  - Preparation and finishing costs
   - Packaging and additional expenses
-  - Target profit margin and minimum selling price
-  - Additional color and customization fees
+  - Print categories with suggested profit margins, plus a manual target margin and minimum order
+  - Color fees (charged per item) and customization fees (charged once per order), including original 3D modeling tiers and an adjustment field for extra design work
 
 - **Quotation Tools**
   - Copy quotation details
-  - Export quotations as PNG images
+  - Export quotations as PNG images (customer copy and operator copy)
   - Customer-facing quotation disclaimer
 
 - **Other Features**
-  - Dark and light themes
+  - Dark and light themes with a slider toggle
+  - Business settings and theme are remembered between visits
   - Responsive desktop and mobile layouts
   - Reset individual jobs without resetting business settings
 
@@ -44,10 +47,12 @@ A few things worth knowing:
 
 - Calculations depend on the values and rates entered by the operator.
 - Estimated costs and profits are only as accurate as the supplied information.
-- Selling prices are rounded up to the nearest ₱5.
-- The operator view provides internal production and pricing information.
+- The price per item is rounded up to the nearest whole peso, and the order total is built from it.
+- Color fees apply to each item. Customization fees are charged once per order.
+- The operator view shows amounts with cents. The customer view and customer quotation show whole pesos.
+- The operator view provides internal production and pricing information, including the operator copy PNG. Do not send the operator copy to customers.
 - The customer view intentionally hides internal costs and profit margins while presenting the relevant quotation charges.
-- Final quotations should be reviewed and confirmed before production.
+- Quotations are not official receipts or proof of payment. Final quotations should be reviewed and confirmed before production.
 - Also this project is mostly AI coded (90%), even this README :P. Can't blame me, man, it's very useful for bringing your ideas to life and getting small projects done. The code is still subject to review, testing, and improvements.
 
 PrintCost does not automatically determine the actual market value of a printed item. Operators remain responsible for reviewing their prices and business expenses.
@@ -59,8 +64,9 @@ PrintCost does not automatically determine the actual market value of a printed 
    - `index.html`
    - `style.css`
    - `script.js`
-3. Open `index.html` in a modern web browser.
-4. Configure your business settings before calculating a job.
+3. Optional: add your own `favicon.ico` (or change the icon tag in `index.html` to match your file).
+4. Open `index.html` in a modern web browser.
+5. Configure your business settings before calculating a job.
 
 No installation or build process is required.
 
@@ -70,7 +76,7 @@ No installation or build process is required.
 - CSS3
 - Vanilla JavaScript
 - Canvas API for quotation image export
-- Local Storage for saving supported preferences
+- Local Storage for saving business settings and the theme preference (stored in your browser on your device only)
 
 ## Attribution and License
 
@@ -90,9 +96,3 @@ A suggested attribution:
 You may add your own name or credits for your modifications, but please do not remove or misrepresent the original creator's contribution.
 
 See [LICENSE](LICENSE) for the complete license terms.
-
-## Disclaimer
-
-PrintCost is provided as-is, without warranties or guarantees. The creator is not responsible for business losses, incorrect pricing, or other issues resulting from the use of this calculator.
-
-Always review calculated prices before providing a quotation or accepting an order.

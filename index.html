@@ -1,10 +1,16 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PrintCost | 3D Printing Calculator</title>
+
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+
 <link rel="stylesheet" href="style.css">
 </head>
 
@@ -25,9 +31,23 @@
       onclick="setView('customer')">Customer</button>
   </div>
 
-    <button id="themeToggle" class="secondary-btn" 
-    onclick="toggleTheme()" aria-label="Toggle dark and light mode">
-    🌙 Dark Mode
+    <button id="themeToggle" class="theme-switch" type="button"
+      role="switch" aria-checked="false" aria-label="Dark mode"
+      title="Toggle dark mode" onclick="toggleTheme()">
+      <span class="ts-icon ts-sun" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+        </svg>
+      </span>
+      <span class="ts-icon ts-moon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </span>
+      <span class="ts-thumb" aria-hidden="true"></span>
     </button>
 </header>
 
@@ -46,12 +66,18 @@
         placeholder="e.g. Keychain">
     </div>
 
+    <div class="field">
+      <label>Quantity</label>
+      <input id="quantity" type="number" value="1" min="1" step="1">
+      <small>Number of identical items in this order.</small>
+  </div>
+
     <div class="grid-2">
       <div class="field">
         <label>Filament Used (grams)</label>
         <input id="grams" type="number" min="0"
           value="5" step="0.1">
-        <small>Include purge and support material.</small>
+        <small>Use Total weight (grams). Include tower, purge, and support material.</small>
       </div>
 
       <div class="field">
@@ -92,12 +118,14 @@
     <div class="field">
       <label>Customization Type</label>
       <select id="custom">
-        <option value="0">None</option>
-        <option value="15">Simple text / name</option>
-        <option value="30">Logo / simple graphic</option>
-        <option value="50">Existing model modification</option>
-        <option value="100">Complex modification</option>
-        <option value="150">Original 3D modeling</option>
+        <option value="0">None (₱0)</option>
+        <option value="15">Simple text / name (₱15)</option>
+        <option value="30">Logo / simple graphic (₱30)</option>
+        <option value="50">Existing model modification (₱50)</option>
+        <option value="150">Complex modification (₱150)</option>
+        <option value="350">Simple Original 3D modeling (₱350)</option>
+        <option value="800">Medium Original 3D modeling (₱800)</option>
+        <option value="1500">Complex Original 3D modeling (₱1,500)</option>
       </select>
     </div>
 
@@ -106,6 +134,10 @@
       <input id="customExtra" type="number"
         value="0" min="0" step="5">
       <small>Optional additional charge for extra design work.</small>
+    </div>
+
+    <div class="note operator-only">
+      <strong>Charge more for original 3D modeling if needed.</strong>
     </div>
 
     <div class="section-label">Preparation & Finishing</div>
@@ -153,6 +185,40 @@
         value="0" min="0">
     </div>
 
+    <div class="section-label">Selling Price</div>
+    <div class="field">
+      <label>Print Category</label>
+      <select id="pricingTier">
+        <option value="bulk">Bulk / Simple Batch Prints (40% - 50%)</option>
+        <option value="standard">Standard Custom Prints (55% - 70%)</option>
+        <option value="intricate">Intricate / Multi-Color / Characters / Functional Prototypes (70% - 90%)</option>
+      </select>
+      <small>Select a category to apply its suggested margin.</small>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>Target Profit Margin (%)</label>
+        <input id="margin" type="number"
+          value="40" min="0" max="90">
+      </div>
+
+      <div class="field">
+        <label>Minimum Order (₱)</label>
+        <input id="minimum" type="number" value="35">
+      </div>
+    </div>
+
+      <!--div class="note">
+        Note:<br>
+        <strong>Bulk / Simple Batch Prints</strong> (e.g., standard brackets, keychains, clickers): &emsp;
+        <strong>40% - 50%</strong><br>
+        <strong>Standard Custom Prints</strong> (e.g., cosplay parts, tabletop terrain, replacement gears): &emsp;
+        <strong>55% - 70%</strong><br>
+        <strong>Intricate / Multi-Color / Characters / Functional Prototypes</strong>: &emsp;
+        <strong>70% - 90%</strong>
+      </div>-->
+
     <div class="actions operator-only">
         <button class="secondary-btn full"
         onclick="resetJob()">↺ Reset Job</button>
@@ -169,20 +235,8 @@
 
       <div class="grid-2">
         <div class="field">
-          <label>Printer Purchase Price (₱)</label>
-          <input id="printerCost" type="number" value="27000">
-        </div>
-
-        <div class="field">
-          <label>Estimated Lifespan (Hours)</label>
-          <input id="lifespan" type="number" value="1500">
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="field">
           <label>Machine Recovery (₱/hour)</label>
-          <input id="machineRate" type="number" value="20" step="0.5">
+          <input id="machineRate" type="number" value="5" step="0.5" min="0">
         </div>
 
         <div class="field">
@@ -193,51 +247,29 @@
 
       <div class="section-label">Filament</div>
 
-      <div class="grid-2">
-        <div class="field">
-          <label>Spool Price (₱)</label>
-          <input id="spoolPrice" type="number" value="700">
+        <div class="grid-2">
+          <div class="field">
+            <label>Spool Price (₱)</label>
+            <input id="spoolPrice" type="number" value="824">
+          </div>
+
+          <div class="field">
+            <label>Spool Weight (grams)</label>
+            <input id="spoolWeight" type="number" value="1000">
+          </div>
         </div>
 
-        <div class="field">
-          <label>Spool Weight (grams)</label>
-          <input id="spoolWeight" type="number" value="1000">
+        <div class="grid-2">
+          <div class="field">
+            <label>Failed Print Allowance (%)</label>
+            <input id="waste" type="number" value="10" min="0">
+          </div>
+
+          <div class="field">
+            <label>Electricity (₱/hour)</label>
+            <input id="electricity" type="number" value="4" step="1">
+          </div>
         </div>
-      </div>
-
-      <div class="field">
-        <label>Failed Print Allowance (%)</label>
-        <input id="waste" type="number" value="10" min="0">
-      </div>
-
-      <div class="section-label">Electricity & Labor</div>
-
-      <div class="grid-2">
-        <div class="field">
-          <label>Electricity (₱/hour)</label>
-          <input id="electricity" type="number" value="3" step="1">
-        </div>
-
-        <div class="field">
-          <label>Labor Rate (₱/hour)</label>
-          <input id="laborRate" type="number" value="70">
-        </div>
-      </div>
-
-      <div class="section-label">Selling Price</div>
-
-      <div class="grid-2">
-        <div class="field">
-          <label>Target Profit Margin (%)</label>
-          <input id="margin" type="number"
-            value="35" min="0" max="90">
-        </div>
-
-        <div class="field">
-          <label>Minimum Order (₱)</label>
-          <input id="minimum" type="number" value="35">
-        </div>
-      </div>
 
       <div class="section-label">Customer Add-on Charges</div>
 
@@ -288,7 +320,7 @@
     <div class="result">
       <div class="label">SUGGESTED SELLING PRICE</div>
       <div class="amount" id="sellingPrice">₱0.00</div>
-      <small>Rounded up to the nearest ₱5</small>
+      <small>Price per item rounded up to the nearest peso</small>
     </div>
 
     <div class="stat-grid">
@@ -303,7 +335,7 @@
       </div>
 
       <div class="stat">
-        <small>Actual Margin</small>
+        <small>Profit Margin</small>
         <strong id="actualMargin">0%</strong>
       </div>
 
@@ -337,7 +369,6 @@
       <tbody>
         <tr><td>Color charge</td><td id="bColor">₱0</td></tr>
         <tr><td>Customization</td><td id="bCustom">₱0</td></tr>
-        <tr><td>Finishing fee</td><td id="bFinishFee">₱0</td></tr>
       </tbody>
     </table>
 
@@ -349,6 +380,12 @@
     <div class="actions">
       <button class="primary-btn full"
         onclick="copyOperator()">Copy Operator Summary</button>
+      <button class="receipt-btn"
+        onclick="downloadQuoteImage(true)">⬇ Download Operator Copy PNG</button>
+      <div class="receipt-export-hint">
+        Saves the quotation with cost, profit and margin added, for your
+        records. Do not send this copy to the customer.
+      </div>
     </div>
   </section>
 
@@ -357,7 +394,12 @@
         <h2 class="customer-title">Customer Quotation</h2>
         <div class="customer-sub">
             <span id="quoteProduct">Custom 3D Print</span>
-            <br>Estimated quotation · PHP
+            <br>Quotation · PHP
+        </div>
+
+        <div class="quote-row">
+          <span>Quantity</span>
+          <span id="qQuantity">1</span>
         </div>
 
         <div class="quote-row">
@@ -366,27 +408,22 @@
         </div>
 
         <div class="quote-row">
+          <span>Price per item</span>
+          <span id="qUnitPrice">₱0</span>
+        </div>
+
+        <div class="quote-row">
             <span>Color option</span>
             <span id="qColor">₱0</span>
         </div>
 
         <div class="quote-row">
-            <span>Customization</span>
+            <span>Customization (one-time)</span>
             <span id="qCustom">₱0</span>
         </div>
 
-        <div class="quote-row">
-            <span>Preparation & finishing</span>
-            <span id="qPrep">₱0</span>
-        </div>
-
-        <div class="quote-row">
-            <span>Other / packaging</span>
-            <span id="qOther">₱0</span>
-        </div>
-
         <div class="quote-total">
-            <small>ESTIMATED TOTAL PRICE</small>
+            <small>TOTAL PRICE</small>
             <strong id="quoteTotal">₱0</strong>
         </div>
 
@@ -404,7 +441,7 @@
             </button>
 
             <div class="receipt-export-hint">
-                Download a shareable quotation image. This is an estimate,
+                Download a shareable quotation image. This is a quotation,
                 not an official receipt or proof of payment.
             </div>
         </div>

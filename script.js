@@ -3,16 +3,13 @@
 // --------------------------------
 
 const defaults = {
-  printerCost: 27000,
-  lifespan: 1500,
-  machineRate: 20,
+  machineRate: 5,
   maintenance: 5,
-  spoolPrice: 650,
+  spoolPrice: 824,
   spoolWeight: 1000,
   waste: 10,
-  electricity: 3,
-  laborRate: 70,
-  margin: 35,
+  electricity: 4,
+  margin: 40,
   minimum: 35,
   color2: 5,
   color3: 10,
@@ -24,7 +21,7 @@ const settings = Object.keys(defaults);
 
 const inputs = [
   "grams","colors","hours","minutes","colorStyle",
-  "custom","customExtra","prep","finish",
+  "quantity","custom","customExtra","prep","finish",
   "packaging","other","labor"
 ];
 
@@ -44,12 +41,19 @@ const money = n => "₱" + n.toLocaleString("en-PH",{
   maximumFractionDigits:2
 });
 
+// Customer-facing amounts are shown in whole pesos (no cents).
+const moneyWhole = n => "₱" + Math.round(n).toLocaleString("en-PH",{
+  maximumFractionDigits:0
+});
+
 const setText = (id,value) => {
   $(id).textContent = value;
 };
 
+// Round up to the next whole peso (toFixed avoids float noise
+// like 235.00000000001 turning into 236).
 function roundedPrice(value) {
-  return Math.ceil(value / 5) * 5;
+  return Math.ceil(Number(value.toFixed(2)));
 }
 
 // --------------------------------
@@ -58,21 +62,31 @@ function roundedPrice(value) {
 
 function calculate() {
 
+  // --------------------------------
+  // ORDER DETAILS
+  // --------------------------------
+
+  const quantity = Math.max(1, Math.floor(num("quantity")));
+
   const printTime = num("hours") + num("minutes") / 60;
 
+  // --------------------------------
+  // PER-ITEM PRODUCTION COSTS
+  // --------------------------------
+
   const material = num("grams") *
-    (num("spoolPrice") / Math.max(1,num("spoolWeight")));
+    (num("spoolPrice") / Math.max(1, num("spoolWeight")));
 
   const waste = material * num("waste") / 100;
 
+  // Machine recovery is a manual rate (₱/hour).
   const machine = printTime * num("machineRate");
 
   const electricity = printTime * num("electricity");
 
   const maintenance = printTime * num("maintenance");
 
-  const labor = num("labor") +
-    (num("prep") > 0 ? 0 : 0);
+  const labor = num("labor");
 
   const preparation = num("prep");
 
@@ -82,17 +96,27 @@ function calculate() {
 
   const other = num("other");
 
-  const custom = num("custom") + num("customExtra");
-
-  // Labor for manual work is separate from print time.
-  const totalLabor = labor;
-
-  const productionCost =
+  // All these costs are calculated per item.
+  const unitProductionCost =
     material + waste + machine + electricity +
-    maintenance + totalLabor + preparation +
+    maintenance + labor + preparation +
     finishingCost + packaging + other;
 
-  // Customer-facing color fees.
+  // Multiply production costs by order quantity.
+  const productionCost = unitProductionCost * quantity;
+
+  // --------------------------------
+  // ONE-TIME CUSTOMIZATION
+  // --------------------------------
+
+  // Customization is charged once per order,
+  // not once for every printed item.
+  const custom = Math.ceil(num("custom") + num("customExtra"));
+
+  // --------------------------------
+  // COLOR CHARGES
+  // --------------------------------
+
   const colorCount = num("colors");
 
   let colorFee = 0;
@@ -105,89 +129,117 @@ function calculate() {
     colorFee += num("gradient");
   }
 
-  // The preparation and finishing selections are customer-facing
-  // add-ons as well as production expenses.
-  const customerAddons =
-    colorFee + custom + preparation + finishingCost;
+  // Whole pesos per item, so prices never show cents.
+  colorFee = Math.ceil(colorFee);
 
-  // Base price covers production costs and target margin.
-  const margin = Math.min(90,num("margin")) / 100;
+  // Color charges apply to each item.
+  const totalColorFee = colorFee * quantity;
 
-  const basePrice = productionCost / (1-margin);
+  // --------------------------------
+  // SELLING PRICE
+  // --------------------------------
+
+  const margin = Math.min(90, num("margin")) / 100;
+
+  const basePrice = productionCost / (1 - margin);
 
   const minimum = num("minimum");
 
-  const baseSellingPrice = Math.max(minimum,basePrice);
+  // Minimum applies to the order, not each item.
+  const baseSellingPrice = Math.max(minimum, basePrice);
 
-  const totalPrice = roundedPrice(
-    baseSellingPrice + colorFee + custom
+  // Price per item is rounded UP to a whole peso, and the order
+  // total is built from it, so the quote always adds up exactly.
+  const unitSellingPrice = roundedPrice(
+    baseSellingPrice / quantity + colorFee
   );
+
+  // Customization is added only once.
+  const totalPrice = unitSellingPrice * quantity + custom;
+
+  // Base printing shown to the customer (whatever is left after
+  // color and customization), so the lines add up to the total.
+  const displayBase = totalPrice - totalColorFee - custom;
 
   const profit = totalPrice - productionCost;
 
   const actualMargin = totalPrice > 0
-    ? profit / totalPrice * 100 : 0;
+    ? profit / totalPrice * 100
+    : 0;
 
   // --------------------------------
   // OPERATOR DISPLAY
   // --------------------------------
 
-  setText("sellingPrice",money(totalPrice));
-  setText("totalCost",money(productionCost));
-  setText("profit",money(profit));
-  setText("actualMargin",actualMargin.toFixed(1)+"%");
-  setText("materialCost",money(material));
+  setText("sellingPrice", money(totalPrice));
+  setText("totalCost", money(productionCost));
+  setText("profit", money(profit));
+  setText("actualMargin", actualMargin.toFixed(1) + "%");
+  setText("materialCost", money(material * quantity));
 
-  setText("bMaterial",money(material));
-  setText("bWaste",money(waste));
-  setText("bMachine",money(machine));
-  setText("bElectric",money(electricity));
-  setText("bMaintenance",money(maintenance));
-  setText("bLabor",money(totalLabor));
-  setText("bPrep",money(preparation));
-  setText("bFinish",money(finishingCost));
-  setText("bPack",money(packaging));
-  setText("bOther",money(other));
-  setText("bTotal",money(productionCost));
+  setText("bMaterial", money(material * quantity));
+  setText("bWaste", money(waste * quantity));
+  setText("bMachine", money(machine * quantity));
+  setText("bElectric", money(electricity * quantity));
+  setText("bMaintenance", money(maintenance * quantity));
+  setText("bLabor", money(labor * quantity));
+  setText("bPrep", money(preparation * quantity));
+  setText("bFinish", money(finishingCost * quantity));
+  setText("bPack", money(packaging * quantity));
+  setText("bOther", money(other * quantity));
+  setText("bTotal", money(productionCost));
 
-  setText("bColor",money(colorFee));
-  setText("bCustom",money(custom));
-  setText("bFinishFee",money(finishingCost));
+  setText("bColor", money(totalColorFee));
+  setText("bCustom", money(custom));
 
   // --------------------------------
   // CUSTOMER DISPLAY
   // --------------------------------
 
-  setText("quoteProduct",
-    $("product").value.trim() || "Custom 3D Print");
+  const productName =
+    $("product").value.trim() || "Custom 3D Print";
 
-  setText("qBase",money(baseSellingPrice));
-  setText("qColor",money(colorFee));
-  setText("qCustom",money(custom));
+  setText("quoteProduct", productName);
+  setText("qQuantity", quantity.toString());
 
-  setText("qPrep",money(preparation + finishingCost));
-  setText("qOther",money(packaging + other));
+  setText("qBase", moneyWhole(displayBase));
+  setText("qUnitPrice", moneyWhole(unitSellingPrice));
+  setText("qColor", moneyWhole(totalColorFee));
 
-  setText("quoteTotal",money(totalPrice));
+  // Customization is displayed once.
+  setText("qCustom", moneyWhole(custom));
 
-  // Keep values for copy functions.
+  setText("quoteTotal", moneyWhole(totalPrice));
+
+  // --------------------------------
+  // SAVE VALUES FOR COPY / EXPORT
+  // --------------------------------
+
   window.currentQuote = {
-    product: $("product").value.trim() || "Custom 3D Print",
-    material,
-    waste,
-    machine,
-    electricity,
-    maintenance,
-    labor: totalLabor,
-    preparation,
-    finishingCost,
-    packaging,
-    other,
+    product: productName,
+    quantity,
+
+    material: material * quantity,
+    waste: waste * quantity,
+    machine: machine * quantity,
+    electricity: electricity * quantity,
+    maintenance: maintenance * quantity,
+    labor: labor * quantity,
+    preparation: preparation * quantity,
+    finishingCost: finishingCost * quantity,
+    packaging: packaging * quantity,
+    other: other * quantity,
+
+    unitProductionCost,
     productionCost,
-    colorFee,
+
+    colorFee: totalColorFee,
     custom,
-    baseSellingPrice,
+
+    baseSellingPrice: displayBase,
+    unitSellingPrice,
     totalPrice,
+
     profit,
     actualMargin,
     printTime
@@ -214,10 +266,10 @@ function setView(view) {
   $("customerCard").classList.toggle("hidden",operator);
 
   if (!operator) {
-    $("customerCard").scrollIntoView({
+    /*$("customerCard").scrollIntoView({
       behavior:"smooth",
       block:"start"
-    });
+    });*/
   }
 /*added */window.scrollTo(0, scrollY);
 }
@@ -247,14 +299,14 @@ function copyQuote() {
   const text =
 `3D PRINTING QUOTATION
 Product: ${q.product}
+Quantity: ${q.quantity}
 
-Base printing: ${money(q.baseSellingPrice)}
-Color options: ${money(q.colorFee)}
-Customization: ${money(q.custom)}
-Preparation & finishing: ${money(q.preparation+q.finishingCost)}
-Other / packaging: ${money(q.packaging+q.other)}
+Base printing: ${moneyWhole(q.baseSellingPrice)}
+Price per item: ${moneyWhole(q.unitSellingPrice)}
+Color options: ${moneyWhole(q.colorFee)}
+Customization (one-time): ${moneyWhole(q.custom)}
 
-TOTAL: ${money(q.totalPrice)}
+TOTAL ORDER PRICE: ${moneyWhole(q.totalPrice)}
 
 Final price subject to confirmation before production.`;
 
@@ -267,6 +319,7 @@ function copyOperator() {
   const text =
 `PRINTCOST - OPERATOR SUMMARY
 Product: ${q.product}
+Quantity: ${q.quantity}
 
 Material: ${money(q.material)}
 Waste: ${money(q.waste)}
@@ -279,10 +332,13 @@ Finishing: ${money(q.finishingCost)}
 Packaging: ${money(q.packaging)}
 Other: ${money(q.other)}
 
-Production Cost: ${money(q.productionCost)}
+Total Production Cost: ${money(q.productionCost)}
+Customization Revenue: ${money(q.custom)}
+Color Revenue: ${money(q.colorFee)}
+
 Selling Price: ${money(q.totalPrice)}
 Gross Profit: ${money(q.profit)}
-Actual Margin: ${q.actualMargin.toFixed(1)}%`;
+Profit Margin: ${q.actualMargin.toFixed(1)}%`;
 
   copyText(text);
 }
@@ -299,6 +355,7 @@ function resetJob() {
 
   const jobDefaults = {
     product: "",
+    quantity: 1,
     grams: 5,
     colors: 1,
     hours: 0,
@@ -322,10 +379,29 @@ function resetJob() {
 
 
 // --------------------------------
+// MARGIN PRESETS
+// --------------------------------
+
+const marginPresets = {
+    bulk: 40,
+    standard: 65,
+    intricate: 80
+  };
+
+function applyMarginPreset() {
+  $("margin").value = marginPresets[$("pricingTier").value] ?? 40;
+  calculate();
+  saveSettings();
+}
+
+// --------------------------------
 // DOWNLOAD DIGITAL QUOTATION PNG
 // --------------------------------
 
-function downloadQuoteImage() {
+function downloadQuoteImage(isOperator = false) {
+
+  // Whole pesos for the customer copy, cents for the operator copy.
+  const fmt = isOperator ? money : moneyWhole;
 
   const q = window.currentQuote;
 
@@ -338,15 +414,7 @@ function downloadQuoteImage() {
   const items = [
     { label: "Base printing", value: q.baseSellingPrice },
     { label: "Color options", value: q.colorFee },
-    { label: "Customization", value: q.custom },
-    {
-      label: "Preparation & finishing",
-      value: q.preparation + q.finishingCost
-    },
-    {
-      label: "Other / packaging",
-      value: q.packaging + q.other
-    }
+    { label: "Customization (one-time)", value: q.custom }
   ];
 
   // Remove zero-value optional items.
@@ -354,7 +422,7 @@ function downloadQuoteImage() {
     index === 0 || item.value > 0
   );
 
-  // Account for rounding to the nearest ₱5.
+  // Account for rounding to the nearest whole peso.
   const itemTotal = items.reduce(
     (sum, item) => sum + item.value, 0
   );
@@ -371,21 +439,34 @@ function downloadQuoteImage() {
   const width = 1080;
   const rowHeight = 88;
 
-  const headerHeight = 230;
-  const infoHeight = 160;
-  const sectionHeight = 95;
   const totalHeight = 205;
-  const noteHeight = 170;
-  const footerHeight = 145;
 
+  // Count how many lines the product name needs, so the receipt
+  // is tall enough for everything drawn below it.
+  const measureCtx = document.createElement("canvas").getContext("2d");
+  measureCtx.font = "700 32px Arial";
+
+  let nameLines = 1;
+  let nameLine = "";
+
+  String(q.product).split(" ").forEach(word => {
+    const test = nameLine ? nameLine + " " + word : word;
+
+    if (measureCtx.measureText(test).width > width - 140 - 110 && nameLine) {
+      nameLines++;
+      nameLine = word;
+    } else {
+      nameLine = test;
+    }
+  });
+
+  // Fixed parts of the layout + item rows + extra name lines
+  // + the operator-only internal block (if any).
   const receiptHeight =
-    headerHeight +
-    infoHeight +
-    sectionHeight +
+    1166 +
     visibleItems.length * rowHeight +
-    totalHeight +
-    noteHeight +
-    footerHeight;
+    (nameLines - 1) * 43 +
+    (isOperator ? 285 : 0);
 
   const canvas = document.createElement("canvas");
 
@@ -454,6 +535,8 @@ function downloadQuoteImage() {
     return currentY;
   }
 
+  
+
   // Background
   ctx.fillStyle = "#eef1fb";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -495,19 +578,23 @@ function downloadQuoteImage() {
     "#65658f"
   );
 
-  // Estimate label
+  // Label pill
+  const pillWidth = isOperator ? 390 : 300;
+
   roundedRect(
     x + 55,
     y + 150,
-    390,
+    pillWidth,
     43,
     20,
     "rgba(255,255,255,0.65)"
   );
 
   drawText(
-    "ESTIMATE ONLY  •  NOT OFFICIAL RECEIPT",
-    x + 250,
+    isOperator
+      ? "OPERATOR COPY  •  NOT FOR CUSTOMER"
+      : "NOT AN OFFICIAL RECEIPT",
+    x + 55 + pillWidth / 2,
     y + 178,
     "700 14px Arial",
     "#66618f",
@@ -560,6 +647,41 @@ function downloadQuoteImage() {
     "#55566d"
   );
 
+  // Quantity and price per item, on the same row as the date.
+  drawText(
+    "QUANTITY",
+    x + 480,
+    cursorY,
+    "700 13px Arial",
+    "#8589a3"
+  );
+
+  drawText(
+    String(q.quantity),
+    x + 480,
+    cursorY + 32,
+    "500 19px Arial",
+    "#55566d"
+  );
+
+  drawText(
+    "PRICE PER ITEM",
+    x + w - 55,
+    cursorY,
+    "700 13px Arial",
+    "#8589a3",
+    "right"
+  );
+
+  drawText(
+    fmt(q.unitSellingPrice),
+    x + w - 55,
+    cursorY + 32,
+    "500 19px Arial",
+    "#55566d",
+    "right"
+  );
+
   cursorY += 75;
 
   dottedLine(x + 55, x + w - 55, cursorY);
@@ -597,7 +719,7 @@ function downloadQuoteImage() {
     );
 
     drawText(
-      money(item.value),
+      fmt(item.value),
       x + w - 55,
       cursorY,
       "700 22px Arial",
@@ -638,7 +760,7 @@ function downloadQuoteImage() {
   );
 
   drawText(
-    "ESTIMATED TOTAL",
+    "TOTAL",
     x + 75,
     cursorY + 65,
     "700 17px Arial",
@@ -646,7 +768,7 @@ function downloadQuoteImage() {
   );
 
   drawText(
-    money(q.totalPrice),
+    fmt(q.totalPrice),
     x + 75,
     cursorY + 135,
     "800 48px Arial",
@@ -668,6 +790,40 @@ function downloadQuoteImage() {
 
   cursorY += 55;
 
+  // Operator copy only: internal figures for record keeping.
+  if (isOperator) {
+    drawText(
+      "INTERNAL DETAILS  •  OPERATOR ONLY",
+      x + 55,
+      cursorY,
+      "700 15px Arial",
+      "#7775d9"
+    );
+
+    cursorY += 50;
+
+    [
+      ["Production cost", money(q.productionCost)],
+      ["Gross profit", money(q.profit)],
+      ["Profit margin", q.actualMargin.toFixed(1) + "%"]
+    ].forEach(([label, value]) => {
+      drawText(label, x + 55, cursorY, "500 22px Arial", "#44465f");
+      drawText(
+        value,
+        x + w - 55,
+        cursorY,
+        "700 22px Arial",
+        "#30334a",
+        "right"
+      );
+      cursorY += 60;
+    });
+
+    dottedLine(x + 55, x + w - 55, cursorY);
+
+    cursorY += 55;
+  }
+
   // Disclaimer
   drawText(
     "PLEASE NOTE",
@@ -680,7 +836,7 @@ function downloadQuoteImage() {
   cursorY += 35;
 
   wrapText(
-    "This is an estimated quotation only. Final pricing is subject to design review and confirmation before printing.",
+    "This is a quotation only. Final pricing is subject to design review and confirmation before printing.",
     x + 55,
     cursorY,
     w - 110,
@@ -732,8 +888,13 @@ function downloadQuoteImage() {
       .toLowerCase();
 
     link.href = url;
-    link.download =
-      "PrintCost-Quotation-" + (safeName || "custom-print") + ".png";
+    // Operator copies include the date so they sort well for tracking.
+    const dateStamp = new Date().toLocaleDateString("en-CA");
+
+    link.download = isOperator
+      ? "PrintCost-OperatorCopy-" + (safeName || "custom-print") +
+        "-" + dateStamp + ".png"
+      : "PrintCost-Quotation-" + (safeName || "custom-print") + ".png";
 
     document.body.appendChild(link);
     link.click();
@@ -756,17 +917,70 @@ function resetSettings() {
     $(id).value = defaults[id];
   });
 
+  $("pricingTier").value = "bulk";
+
+  // Forget the saved copy so the defaults are what gets stored again.
+  try { localStorage.removeItem(SETTINGS_KEY); } catch (e) {}
+
   calculate();
+}
+
+// --------------------------------
+// SAVE SETTINGS (survive a page refresh)
+// --------------------------------
+
+const SETTINGS_KEY = "printCostSettings";
+
+function saveSettings() {
+  try {
+    const data = {};
+
+    settings.forEach(id => {
+      data[id] = $(id).value;
+    });
+
+    data.pricingTier = $("pricingTier").value;
+
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(data));
+  } catch (e) {
+    // Storage unavailable (private mode, etc.): just don't save.
+  }
+}
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return;
+
+    const data = JSON.parse(raw);
+
+    settings.forEach(id => {
+      if (data[id] !== undefined) $(id).value = data[id];
+    });
+
+    if (marginPresets[data.pricingTier]) {
+      $("pricingTier").value = data.pricingTier;
+    }
+  } catch (e) {
+    // Ignore a corrupted saved copy and keep the defaults.
+  }
 }
 
 // --------------------------------
 // AUTO CALCULATE
 // --------------------------------
 
-[...inputs,...settings,"product"].forEach(id=>{
-  $(id).addEventListener("input",calculate);
-  $(id).addEventListener("change",calculate);
+[...inputs, ...settings, "product"].forEach(id => {
+  $(id).addEventListener("input", calculate);
+  $(id).addEventListener("change", calculate);
 });
+
+// Save business settings whenever one of them changes.
+settings.forEach(id => {
+  $(id).addEventListener("input", saveSettings);
+});
+
+$("pricingTier").addEventListener("change", applyMarginPreset);
 
 // --------------------------------
 // DARK / LIGHT MODE
@@ -775,11 +989,15 @@ function resetSettings() {
 function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
 
+  const dark = theme === "dark";
   const button = document.getElementById("themeToggle");
 
-  button.textContent = theme === "dark"
-    ? "☀️ Light Mode"
-    : "🌙 Dark Mode";
+  // The slider is pure CSS; this just keeps screen readers in sync.
+  button.setAttribute("aria-checked", dark ? "true" : "false");
+  button.setAttribute(
+    "title",
+    dark ? "Switch to light mode" : "Switch to dark mode"
+  );
 
   localStorage.setItem("printCostTheme", theme);
 }
@@ -798,4 +1016,5 @@ applyTheme(localStorage.getItem("printCostTheme") || "light");
 // INITIALIZE
 // --------------------------------
 
+loadSettings();
 calculate();
