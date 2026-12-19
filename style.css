@@ -228,6 +228,7 @@ header {
 }
 
 .field {
+  position: relative;
   min-width: 0;
   margin-bottom: 12px;
 }
@@ -254,6 +255,14 @@ header {
 .field input:focus, .field select:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px #7775d91a;
+}
+
+.field-hint {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  margin: -4px 0 12px;
+  line-height: 1.4;
 }
 
 .field small {
@@ -330,7 +339,16 @@ input[type="checkbox"] {
   gap: 9px;
 }
 
+.stat.wide {
+  grid-column: 1 / -1;
+}
+
+.stat-note {
+  margin-top: 4px;
+}
+
 .stat {
+  position: relative;
   background: #f8f8fd;
   padding: 12px;
   border-radius: 11px;
@@ -574,6 +592,53 @@ footer {
 
 [data-theme="dark"] .receipt-btn {
   color: #fff;
+}
+
+/* SMALL HELP TOOLTIPS (hover, or tap on mobile) */
+.tip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-left: 3px;
+  border-radius: 50%;
+  background: var(--border);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: help;
+  outline: none;
+}
+
+.tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--panel);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s ease;
+}
+
+.tip:hover::after,
+.tip:focus::after {
+  opacity: 1;
 }
 
 /* THEME SLIDER (sun / moon) */
