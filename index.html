@@ -4,8 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PrintCost | 3D Printing Calculator</title>
+<!-- Favicon: put your icon file next to index.html. If it is a PNG or SVG,
+     change the file name and add the matching type, e.g.
+     <link rel="icon" type="image/png" href="favicon.png"> -->
 <link rel="icon" href="favicon.ico" sizes="any">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 
 <body>
@@ -63,7 +66,7 @@
     <div class="field">
       <label>Quantity</label>
       <input id="quantity" type="number" value="1" min="1" step="1">
-      <small>Number of identical items in this order.</small>
+      <small>Number of identical items in this order. Grams and print time below are divided by this automatically.</small>
   </div>
 
     <div class="grid-2">
@@ -71,7 +74,7 @@
         <label>Filament Used (grams)</label>
         <input id="grams" type="number" min="0"
           value="5" step="0.1">
-        <small>Use Total weight (grams). Include tower, purge, and support material.</small>
+        <small>Copy the total weight from your slicer for the whole print (all items). Include tower, purge, and support material.</small>
       </div>
 
       <div class="field">
@@ -98,6 +101,7 @@
           max="59" value="25" step="1">
       </div>
     </div>
+    <small class="field-hint">Copy the total print time from your slicer for the whole print (all items).</small>
 
     <div class="field">
       <label>Color / Gradient Style</label>
@@ -138,7 +142,7 @@
 
     <div class="grid-2">
       <div class="field">
-        <label>Preparation</label>
+        <label>Preparation <span class="tip" tabindex="0" data-tip="Prep work such as slicing, scaling or fixing the file. Charged per item.">?</span></label>
         <select id="prep">
           <option value="0">None / Ready file</option>
           <option value="10">Basic preparation</option>
@@ -148,7 +152,7 @@
       </div>
 
       <div class="field">
-        <label>Finishing</label>
+        <label>Finishing <span class="tip" tabindex="0" data-tip="Post-processing such as cleanup, sanding or assembly. Charged per item.">?</span></label>
         <select id="finish">
           <option value="0">None</option>
           <option value="10">Basic cleanup</option>
@@ -161,20 +165,20 @@
 
     <div class="grid-2">
       <div class="field">
-        <label>Packaging (₱)</label>
+        <label>Packaging (₱ per item)</label>
         <input id="packaging" type="number"
           value="5" min="0">
       </div>
 
       <div class="field">
-        <label>Other Charges (₱)</label>
+        <label>Other Charges (₱ per item)</label>
         <input id="other" type="number"
           value="0" min="0">
       </div>
     </div>
 
     <div class="field">
-      <label>Additional Labor (₱)</label>
+      <label>Additional Labor (₱ per item)</label>
       <input id="labor" type="number"
         value="0" min="0">
     </div>
@@ -192,17 +196,27 @@
 
     <div class="grid-2">
       <div class="field">
-        <label>Target Profit Margin (%)</label>
+        <label>Target Profit Margin (%) <span class="tip" tabindex="0" data-tip="Profit as a share of the selling price. 40% means about ₱40 profit on every ₱100 charged.">?</span></label>
         <input id="margin" type="number"
           value="40" min="0" max="90">
       </div>
 
       <div class="field">
-        <label>Minimum Order (₱)</label>
+        <label>Minimum per Item (₱) <span class="tip" tabindex="0" data-tip="Lowest base price for each item, even in bulk orders. Color fees are added on top.">?</span></label>
         <input id="minimum" type="number" value="35">
       </div>
     </div>
-    
+
+      <!--div class="note">
+        Note:<br>
+        <strong>Bulk / Simple Batch Prints</strong> (e.g., standard brackets, keychains, clickers): &emsp;
+        <strong>40% - 50%</strong><br>
+        <strong>Standard Custom Prints</strong> (e.g., cosplay parts, tabletop terrain, replacement gears): &emsp;
+        <strong>55% - 70%</strong><br>
+        <strong>Intricate / Multi-Color / Characters / Functional Prototypes</strong>: &emsp;
+        <strong>70% - 90%</strong>
+      </div>-->
+
     <div class="actions operator-only">
         <button class="secondary-btn full"
         onclick="resetJob()">↺ Reset Job</button>
@@ -219,12 +233,12 @@
 
       <div class="grid-2">
         <div class="field">
-          <label>Machine Recovery (₱/hour)</label>
+          <label>Machine Recovery (₱/hour) <span class="tip" tabindex="0" data-tip="Wear-and-tear allowance for your printer, charged for every print hour.">?</span></label>
           <input id="machineRate" type="number" value="5" step="0.5" min="0">
         </div>
 
         <div class="field">
-          <label>Maintenance (₱/hour)</label>
+          <label>Maintenance (₱/hour) <span class="tip" tabindex="0" data-tip="Upkeep costs like nozzles and lubricant, charged for every print hour.">?</span></label>
           <input id="maintenance" type="number" value="5" step="0.5">
         </div>
       </div>
@@ -245,7 +259,7 @@
 
         <div class="grid-2">
           <div class="field">
-            <label>Failed Print Allowance (%)</label>
+            <label>Failed Print Allowance (%) <span class="tip" tabindex="0" data-tip="Extra percentage added to the filament cost to cover failed or wasted prints.">?</span></label>
             <input id="waste" type="number" value="10" min="0">
           </div>
 
@@ -308,6 +322,12 @@
     </div>
 
     <div class="stat-grid">
+      <div class="stat wide">
+        <small>Price per item <span class="tip" tabindex="0" data-tip="What the customer pays for each item. If the minimum applies, the price calculated from your costs is shown below.">?</span></small>
+        <strong id="opUnitPrice">₱0.00</strong>
+        <small id="opUnitNote" class="stat-note"></small>
+      </div>
+
       <div class="stat">
         <small>Total Production Cost</small>
         <strong id="totalCost">₱0.00</strong>
@@ -443,7 +463,7 @@
 
 </div>
 
-<script src="script.js?v=3" defer></script>
+<script src="script.js?v=6" defer></script>
 
 </body>
 </html>
