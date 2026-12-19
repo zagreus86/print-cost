@@ -68,13 +68,17 @@ function calculate() {
 
   const quantity = Math.max(1, Math.floor(num("quantity")));
 
-  const printTime = num("hours") + num("minutes") / 60;
+  // Grams and print time are entered exactly as the slicer shows them
+  // for the WHOLE print, so they are split evenly across the items.
+  const printTime = (num("hours") + num("minutes") / 60) / quantity;
+
+  const gramsPerItem = num("grams") / quantity;
 
   // --------------------------------
   // PER-ITEM PRODUCTION COSTS
   // --------------------------------
 
-  const material = num("grams") *
+  const material = gramsPerItem *
     (num("spoolPrice") / Math.max(1, num("spoolWeight")));
 
   const waste = material * num("waste") / 100;
@@ -145,14 +149,20 @@ function calculate() {
 
   const minimum = num("minimum");
 
-  // Minimum applies to the order, not each item.
-  const baseSellingPrice = Math.max(minimum, basePrice);
+  // What the costs and margin work out to for ONE item.
+  const calculatedBase = basePrice / quantity;
+
+  // The minimum applies to every item, even in bulk orders.
+  // It covers base printing; color fees are added on top.
+  const minApplied = calculatedBase < minimum;
+  const unitBase = Math.max(minimum, calculatedBase);
 
   // Price per item is rounded UP to a whole peso, and the order
   // total is built from it, so the quote always adds up exactly.
-  const unitSellingPrice = roundedPrice(
-    baseSellingPrice / quantity + colorFee
-  );
+  const unitSellingPrice = roundedPrice(unitBase + colorFee);
+
+  // What the price per item would be without the minimum.
+  const calculatedUnitPrice = roundedPrice(calculatedBase + colorFee);
 
   // Customization is added only once.
   const totalPrice = unitSellingPrice * quantity + custom;
@@ -176,6 +186,14 @@ function calculate() {
   setText("profit", money(profit));
   setText("actualMargin", actualMargin.toFixed(1) + "%");
   setText("materialCost", money(material * quantity));
+
+  setText("opUnitPrice", money(unitSellingPrice));
+  setText(
+    "opUnitNote",
+    minApplied
+      ? "Minimum applied · calculated " + money(calculatedUnitPrice)
+      : "Calculated from your costs and margin"
+  );
 
   setText("bMaterial", money(material * quantity));
   setText("bWaste", money(waste * quantity));
@@ -238,6 +256,8 @@ function calculate() {
 
     baseSellingPrice: displayBase,
     unitSellingPrice,
+    calculatedUnitPrice,
+    minApplied,
     totalPrice,
 
     profit,
@@ -336,6 +356,9 @@ Total Production Cost: ${money(q.productionCost)}
 Customization Revenue: ${money(q.custom)}
 Color Revenue: ${money(q.colorFee)}
 
+Price per item: ${money(q.unitSellingPrice)}${q.minApplied
+  ? " (minimum applied, calculated " + money(q.calculatedUnitPrice) + ")"
+  : ""}
 Selling Price: ${money(q.totalPrice)}
 Gross Profit: ${money(q.profit)}
 Profit Margin: ${q.actualMargin.toFixed(1)}%`;
@@ -681,6 +704,18 @@ function downloadQuoteImage(isOperator = false) {
     "#55566d",
     "right"
   );
+
+  // Operator copy only: show what the price would be without the minimum.
+  if (isOperator && q.minApplied) {
+    drawText(
+      "Calculated " + money(q.calculatedUnitPrice) + "  •  minimum applied",
+      x + w - 55,
+      cursorY + 58,
+      "600 13px Arial",
+      "#7775d9",
+      "right"
+    );
+  }
 
   cursorY += 75;
 
