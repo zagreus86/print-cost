@@ -25,7 +25,7 @@ PrintCost helps operators estimate production costs, calculate suggested selling
   - Maintenance and labor costs
   - Preparation and finishing costs
   - Packaging and additional expenses
-  - Print categories with suggested profit margins, plus a manual target margin and minimum order
+  - Print categories with suggested profit margins, plus a manual target margin and a minimum price per item
   - Color fees (charged per item) and customization fees (charged once per order), including original 3D modeling tiers and an adjustment field for extra design work
 
 - **Quotation Tools**
@@ -48,6 +48,8 @@ A few things worth knowing:
 - Calculations depend on the values and rates entered by the operator.
 - Estimated costs and profits are only as accurate as the supplied information.
 - The price per item is rounded up to the nearest whole peso, and the order total is built from it.
+- Filament grams and print time are entered as your slicer shows them for the whole print (all items) and are divided by the quantity automatically.
+- The minimum price per item applies even to bulk orders. When it applies, the operator view also shows the price calculated from your costs.
 - Color fees apply to each item. Customization fees are charged once per order.
 - The operator view shows amounts with cents. The customer view and customer quotation show whole pesos.
 - The operator view provides internal production and pricing information, including the operator copy PNG. Do not send the operator copy to customers.
