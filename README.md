@@ -11,7 +11,7 @@ PrintCost helps operators estimate production costs, calculate suggested selling
   - Suggested selling price
   - Estimated profit and actual profit margin
   - Adjustable business rates and pricing settings
-  - Download an **operator copy** of each quotation (PNG) with production cost, gross profit, and margin added, for your own records
+  - Download an **operator copy** of each quotation (PNG) with the full cost breakdown, print time, gross profit, and margin, for your own records
 
 - **Customer View**
   - Simplified quotation with quantity and price per item
