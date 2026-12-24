@@ -242,6 +242,7 @@ header {
 }
 
 .field input, .field select {
+  height: 44px;
   width: 100%;
   min-width: 0;
   padding: 11px 12px;
@@ -556,7 +557,15 @@ footer {
   }
 }
 
-@media(max-width: 360px) {
+/* Phones: 16px text stops iPhones from zooming in when a field is tapped. */
+@media(max-width: 760px) {
+  .field input,
+  .field select {
+    font-size: 16px;
+  }
+}
+
+@media(max-width: 374px) {
   .grid-2 {
     grid-template-columns: 1fr;
   }
