@@ -8,7 +8,7 @@
      change the file name and add the matching type, e.g.
      <link rel="icon" type="image/png" href="favicon.png"> -->
 <link rel="icon" href="favicon.ico" sizes="any">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 
 <body>
@@ -142,7 +142,7 @@
 
     <div class="grid-2">
       <div class="field">
-        <label>Preparation <span class="tip" tabindex="0" data-tip="Prep work such as slicing, scaling or fixing the file. Charged per item.">?</span></label>
+        <label>Preparation&nbsp;<span class="tip" tabindex="0" data-tip="Prep work such as slicing, scaling or fixing the file. Charged per item.">?</span></label>
         <select id="prep">
           <option value="0">None / Ready file</option>
           <option value="10">Basic preparation</option>
@@ -152,7 +152,7 @@
       </div>
 
       <div class="field">
-        <label>Finishing <span class="tip" tabindex="0" data-tip="Post-processing such as cleanup, sanding or assembly. Charged per item.">?</span></label>
+        <label>Finishing&nbsp;<span class="tip" tabindex="0" data-tip="Post-processing such as cleanup, sanding or assembly. Charged per item.">?</span></label>
         <select id="finish">
           <option value="0">None</option>
           <option value="10">Basic cleanup</option>
@@ -165,20 +165,20 @@
 
     <div class="grid-2">
       <div class="field">
-        <label>Packaging (₱ per item)</label>
+        <label>Packaging (₱/item)</label>
         <input id="packaging" type="number"
           value="5" min="0">
       </div>
 
       <div class="field">
-        <label>Other Charges (₱ per item)</label>
+        <label>Other Charges (₱/item)</label>
         <input id="other" type="number"
           value="0" min="0">
       </div>
     </div>
 
     <div class="field">
-      <label>Additional Labor (₱ per item)</label>
+      <label>Additional Labor (₱/item)</label>
       <input id="labor" type="number"
         value="0" min="0">
     </div>
@@ -196,13 +196,13 @@
 
     <div class="grid-2">
       <div class="field">
-        <label>Target Profit Margin (%) <span class="tip" tabindex="0" data-tip="Profit as a share of the selling price. 40% means about ₱40 profit on every ₱100 charged.">?</span></label>
+        <label>Target Margin (%)&nbsp;<span class="tip" tabindex="0" data-tip="Profit as a share of the selling price. 40% means about ₱40 profit on every ₱100 charged.">?</span></label>
         <input id="margin" type="number"
           value="40" min="0" max="90">
       </div>
 
       <div class="field">
-        <label>Minimum per Item (₱) <span class="tip" tabindex="0" data-tip="Lowest base price for each item, even in bulk orders. Color fees are added on top.">?</span></label>
+        <label>Minimum per Item (₱)&nbsp;<span class="tip" tabindex="0" data-tip="Lowest base price for each item, even in bulk orders. Color fees are added on top.">?</span></label>
         <input id="minimum" type="number" value="35">
       </div>
     </div>
@@ -233,12 +233,12 @@
 
       <div class="grid-2">
         <div class="field">
-          <label>Machine Recovery (₱/hour) <span class="tip" tabindex="0" data-tip="Wear-and-tear allowance for your printer, charged for every print hour.">?</span></label>
+          <label>Machine Rate (₱/hr)&nbsp;<span class="tip" tabindex="0" data-tip="Wear-and-tear allowance for your printer, charged for every print hour.">?</span></label>
           <input id="machineRate" type="number" value="5" step="0.5" min="0">
         </div>
 
         <div class="field">
-          <label>Maintenance (₱/hour) <span class="tip" tabindex="0" data-tip="Upkeep costs like nozzles and lubricant, charged for every print hour.">?</span></label>
+          <label>Maintenance (₱/hr)&nbsp;<span class="tip" tabindex="0" data-tip="Upkeep costs like nozzles and lubricant, charged for every print hour.">?</span></label>
           <input id="maintenance" type="number" value="5" step="0.5">
         </div>
       </div>
@@ -259,12 +259,12 @@
 
         <div class="grid-2">
           <div class="field">
-            <label>Failed Print Allowance (%) <span class="tip" tabindex="0" data-tip="Extra percentage added to the filament cost to cover failed or wasted prints.">?</span></label>
+            <label>Failure Allowance (%)&nbsp;<span class="tip" tabindex="0" data-tip="Extra percentage added to the filament cost to cover failed or wasted prints.">?</span></label>
             <input id="waste" type="number" value="10" min="0">
           </div>
 
           <div class="field">
-            <label>Electricity (₱/hour)</label>
+            <label>Electricity (₱/hr)</label>
             <input id="electricity" type="number" value="4" step="1">
           </div>
         </div>
@@ -323,7 +323,7 @@
 
     <div class="stat-grid">
       <div class="stat wide">
-        <small>Price per item <span class="tip" tabindex="0" data-tip="What the customer pays for each item. If the minimum applies, the price calculated from your costs is shown below.">?</span></small>
+        <small>Price per item&nbsp;<span class="tip" tabindex="0" data-tip="What the customer pays for each item. If the minimum applies, the price calculated from your costs is shown below.">?</span></small>
         <strong id="opUnitPrice">₱0.00</strong>
         <small id="opUnitNote" class="stat-note"></small>
       </div>
@@ -463,7 +463,7 @@
 
 </div>
 
-<script src="script.js?v=6" defer></script>
+<script src="script.js?v=7" defer></script>
 
 </body>
 </html>
