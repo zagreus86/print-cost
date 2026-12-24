@@ -1,3 +1,4 @@
+// v7
 // --------------------------------
 // DEFAULT SETTINGS
 // --------------------------------
@@ -49,6 +50,11 @@ const moneyWhole = n => "₱" + Math.round(n).toLocaleString("en-PH",{
 const setText = (id,value) => {
   $(id).textContent = value;
 };
+
+function formatDuration(totalMinutes) {
+  const t = Math.round(totalMinutes);
+  return Math.floor(t / 60) + " h " + (t % 60) + " min";
+}
 
 // Round up to the next whole peso (toFixed avoids float noise
 // like 235.00000000001 turning into 236).
@@ -262,7 +268,11 @@ function calculate() {
 
     profit,
     actualMargin,
-    printTime
+    printTime,
+
+    // Whole-print figures, exactly as entered from the slicer.
+    totalGrams: num("grams"),
+    totalPrintMinutes: num("hours") * 60 + num("minutes")
   };
 }
 
@@ -340,6 +350,8 @@ function copyOperator() {
 `PRINTCOST - OPERATOR SUMMARY
 Product: ${q.product}
 Quantity: ${q.quantity}
+Filament (whole print): ${Number(q.totalGrams.toFixed(1))} g
+Print time (whole print): ${formatDuration(q.totalPrintMinutes)}
 
 Material: ${money(q.material)}
 Waste: ${money(q.waste)}
@@ -483,13 +495,35 @@ function downloadQuoteImage(isOperator = false) {
     }
   });
 
+  // Operator copy: cost breakdown rows. The core five always show;
+  // the rest only show when they have an amount.
+  const breakdown = [
+    ["Filament", q.material, true],
+    ["Failure allowance", q.waste, true],
+    ["Machine recovery", q.machine, true],
+    ["Electricity", q.electricity, true],
+    ["Maintenance", q.maintenance, true],
+    ["Labor", q.labor, false],
+    ["Preparation", q.preparation, false],
+    ["Finishing", q.finishingCost, false],
+    ["Packaging", q.packaging, false],
+    ["Other charges", q.other, false]
+  ].filter(([, value, always]) => always || value > 0);
+
+  const breakdownRowHeight = 46;
+
+  // Height of the operator-only block (see the drawing code below).
+  const operatorHeight = isOperator
+    ? 567 + breakdown.length * breakdownRowHeight
+    : 0;
+
   // Fixed parts of the layout + item rows + extra name lines
   // + the operator-only internal block (if any).
   const receiptHeight =
     1166 +
     visibleItems.length * rowHeight +
     (nameLines - 1) * 43 +
-    (isOperator ? 285 : 0);
+    operatorHeight;
 
   const canvas = document.createElement("canvas");
 
@@ -837,21 +871,82 @@ function downloadQuoteImage(isOperator = false) {
 
     cursorY += 50;
 
+    // Print details (whole print, as shown in the slicer)
+    drawText(
+      "PRINT DETAILS (WHOLE PRINT)",
+      x + 55,
+      cursorY,
+      "700 13px Arial",
+      "#8589a3"
+    );
+
+    cursorY += 40;
+
     [
-      ["Production cost", money(q.productionCost)],
-      ["Gross profit", money(q.profit)],
-      ["Profit margin", q.actualMargin.toFixed(1) + "%"]
+      ["Filament used", Number(q.totalGrams.toFixed(1)) + " g"],
+      ["Print time", formatDuration(q.totalPrintMinutes)]
     ].forEach(([label, value]) => {
+      drawText(label, x + 55, cursorY, "500 20px Arial", "#44465f");
+      drawText(
+        value,
+        x + w - 55,
+        cursorY,
+        "600 20px Arial",
+        "#30334a",
+        "right"
+      );
+      cursorY += breakdownRowHeight;
+    });
+
+    cursorY += 10;
+
+    // Cost breakdown (order totals)
+    drawText(
+      "COST BREAKDOWN (ORDER TOTAL)",
+      x + 55,
+      cursorY,
+      "700 13px Arial",
+      "#8589a3"
+    );
+
+    cursorY += 40;
+
+    breakdown.forEach(([label, value]) => {
+      drawText(label, x + 55, cursorY, "500 20px Arial", "#44465f");
+      drawText(
+        money(value),
+        x + w - 55,
+        cursorY,
+        "600 20px Arial",
+        "#30334a",
+        "right"
+      );
+      cursorY += breakdownRowHeight;
+    });
+
+    cursorY += 6;
+
+    dottedLine(x + 55, x + w - 55, cursorY, "#ececf4");
+
+    cursorY += 50;
+
+    // Summary
+    [
+      ["Total production cost", money(q.productionCost), "#30334a"],
+      ["Production cost per item", money(q.unitProductionCost), "#30334a"],
+      ["Gross profit", money(q.profit), "#438f77"],
+      ["Profit margin", q.actualMargin.toFixed(1) + "%", "#438f77"]
+    ].forEach(([label, value, color]) => {
       drawText(label, x + 55, cursorY, "500 22px Arial", "#44465f");
       drawText(
         value,
         x + w - 55,
         cursorY,
         "700 22px Arial",
-        "#30334a",
+        color,
         "right"
       );
-      cursorY += 60;
+      cursorY += 56;
     });
 
     dottedLine(x + 55, x + w - 55, cursorY);
@@ -927,9 +1022,9 @@ function downloadQuoteImage(isOperator = false) {
     const dateStamp = new Date().toLocaleDateString("en-CA");
 
     link.download = isOperator
-      ? "PrintCost-OperatorCopy-" + (safeName || "custom-print") +
+      ? "OperatorCopy-" + (safeName || "custom-print") +
         "-" + dateStamp + ".png"
-      : "PrintCost-Quotation-" + (safeName || "custom-print") + ".png";
+      : "Quotation-" + (safeName || "custom-print") + ".png";
 
     document.body.appendChild(link);
     link.click();
